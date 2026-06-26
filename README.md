@@ -28,10 +28,10 @@ The setup flow is menu based:
 
 The item menus exclude admin/unobtainable items such as bedrock, barriers, command blocks, structure blocks, debug sticks, spawners, and similar items.
 
-Quantities are based on the selected item's stack size:
+Quantities are based on the selected item's stack size. The setup menu lets you pick every whole number from 1 up to that item's max stack size.
 
-- Normal stackable items: 8, 16, 32, or 64
-- 16-stack items: 8 or 16
+- Normal stackable items: 1 through 64
+- 16-stack items: 1 through 16
 - Unstackable items: 1
 
 ## Owner controls
@@ -67,7 +67,12 @@ The chest/barrel cannot be opened, broken, exploded, burned, moved by pistons, o
 
 ## Version
 
-1.1.1
+1.1.2
+
+
+## 1.1.2 Change
+
+Quantity setup now allows every amount from 1 up to the selected item's max stack size instead of only preset amounts.
 
 
 ## 1.1.1 Fix

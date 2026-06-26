@@ -67,16 +67,16 @@ public final class ItemCatalog {
 
     public static int[] validQuantities(Material material) {
         int maxStack = new ItemStack(material, 1).getMaxStackSize();
-        if (maxStack <= 1) {
-            return new int[]{1};
+        int safeMax = Math.max(1, maxStack);
+        int[] quantities = new int[safeMax];
+        for (int amount = 1; amount <= safeMax; amount++) {
+            quantities[amount - 1] = amount;
         }
-        if (maxStack <= 16) {
-            return new int[]{8, 16};
-        }
-        if (maxStack <= 32) {
-            return new int[]{8, 16, 32};
-        }
-        return new int[]{8, 16, 32, 64};
+        return quantities;
+    }
+
+    public static int maxStackSize(Material material) {
+        return Math.max(1, new ItemStack(material, 1).getMaxStackSize());
     }
 
     public static String display(Material material) {

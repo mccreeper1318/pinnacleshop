@@ -32,6 +32,7 @@ public final class ShopMenuService {
     public static final int CONFIRM_DONE_SLOT = 11;
     public static final int CONFIRM_CANCEL_SLOT = 15;
     public static final int ITEM_PICKER_PAGE_SIZE = 45;
+    public static final int AMOUNT_PICKER_PAGE_SIZE = 45;
 
     private final PinnacleShopPlugin plugin;
     private final ShopManager shopManager;
@@ -167,44 +168,53 @@ public final class ShopMenuService {
     }
 
     public void openAmountPicker(Player player, ShopData shop, ShopMenuType type, Material material) {
-        String title = type == ShopMenuType.SELECT_SELL_AMOUNT ? "Choose Sell Quantity" : "Choose Price Quantity";
-        ShopMenuHolder holder = new ShopMenuHolder(shop.signLocation(), type);
-        Inventory inventory = Bukkit.createInventory(holder, 27, title);
-        holder.inventory(inventory);
-        fill(inventory, Material.GRAY_STAINED_GLASS_PANE);
+        openAmountPicker(player, shop, type, material, 0);
+    }
 
-        inventory.setItem(4, namedItem(
-                material,
-                display(material),
-                NamedTextColor.YELLOW,
-                List.of(Component.text("Choose a stack size for this item.", NamedTextColor.GRAY))
-        ));
-
+    public void openAmountPicker(Player player, ShopData shop, ShopMenuType type, Material material, int page) {
         int[] quantities = ItemCatalog.validQuantities(material);
-        int[] slots = switch (quantities.length) {
-            case 1 -> new int[]{13};
-            case 2 -> new int[]{12, 14};
-            case 3 -> new int[]{11, 13, 15};
-            default -> new int[]{10, 12, 14, 16};
-        };
+        int maxPage = Math.max(0, (quantities.length - 1) / AMOUNT_PICKER_PAGE_SIZE);
+        int safePage = Math.max(0, Math.min(page, maxPage));
 
-        for (int i = 0; i < quantities.length; i++) {
+        String title = type == ShopMenuType.SELECT_SELL_AMOUNT ? "Choose Sell Quantity" : "Choose Price Quantity";
+        ShopMenuHolder holder = new ShopMenuHolder(shop.signLocation(), type, safePage);
+        Inventory inventory = Bukkit.createInventory(holder, 54, title);
+        holder.inventory(inventory);
+
+        int start = safePage * AMOUNT_PICKER_PAGE_SIZE;
+        int end = Math.min(start + AMOUNT_PICKER_PAGE_SIZE, quantities.length);
+        for (int i = start; i < end; i++) {
             int amount = quantities[i];
             ItemStack item = namedItem(
                     Material.LIME_STAINED_GLASS_PANE,
                     "x" + amount,
                     NamedTextColor.GREEN,
-                    List.of(Component.text("Click to use quantity " + amount + ".", NamedTextColor.GRAY))
+                    List.of(
+                            Component.text("Item: " + display(material), NamedTextColor.GRAY),
+                            Component.text("Click to use quantity " + amount + ".", NamedTextColor.GRAY)
+                    )
             );
             item.setAmount(amount);
-            inventory.setItem(slots[i], item);
+            inventory.setItem(i - start, item);
         }
 
-        inventory.setItem(26, namedItem(
+        inventory.setItem(PREVIOUS_PAGE_SLOT, namedItem(
+                Material.ARROW,
+                "Previous Page",
+                NamedTextColor.YELLOW,
+                List.of(Component.text("Page " + (safePage + 1) + " of " + (maxPage + 1), NamedTextColor.GRAY))
+        ));
+        inventory.setItem(CANCEL_SETUP_SLOT, namedItem(
                 Material.RED_STAINED_GLASS_PANE,
                 "Cancel Setup",
                 NamedTextColor.RED,
                 List.of(Component.text("Return to the shop menu.", NamedTextColor.GRAY))
+        ));
+        inventory.setItem(NEXT_PAGE_SLOT, namedItem(
+                Material.ARROW,
+                "Next Page",
+                NamedTextColor.YELLOW,
+                List.of(Component.text("Page " + (safePage + 1) + " of " + (maxPage + 1), NamedTextColor.GRAY))
         ));
 
         player.openInventory(inventory);

@@ -44,7 +44,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -398,9 +397,27 @@ public final class ShopListener implements Listener {
         }
 
         int slot = event.getSlot();
-        if (slot == 26) {
+        SetupSession session = setupSession(player, shop.signLocation());
+        Material material = holder.type() == ShopMenuType.SELECT_SELL_AMOUNT ? session.sellMaterial : session.priceMaterial;
+
+        if (slot == ShopMenuService.PREVIOUS_PAGE_SLOT) {
+            if (material != null) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> menuService.openAmountPicker(player, shop, holder.type(), material, holder.page() - 1));
+            }
+            return;
+        }
+        if (slot == ShopMenuService.NEXT_PAGE_SLOT) {
+            if (material != null) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> menuService.openAmountPicker(player, shop, holder.type(), material, holder.page() + 1));
+            }
+            return;
+        }
+        if (slot == ShopMenuService.CANCEL_SETUP_SLOT) {
             setupSessions.remove(player.getUniqueId());
             plugin.getServer().getScheduler().runTask(plugin, () -> menuService.openMain(player, shop));
+            return;
+        }
+        if (slot < 0 || slot >= ShopMenuService.AMOUNT_PICKER_PAGE_SIZE) {
             return;
         }
 
@@ -410,7 +427,6 @@ public final class ShopListener implements Listener {
         }
 
         int amount = clicked.getAmount();
-        SetupSession session = setupSession(player, shop.signLocation());
 
         if (holder.type() == ShopMenuType.SELECT_SELL_AMOUNT) {
             if (session.sellMaterial == null || !isValidQuantity(session.sellMaterial, amount)) {
@@ -527,7 +543,7 @@ public final class ShopListener implements Listener {
     }
 
     private boolean isValidQuantity(Material material, int amount) {
-        return Arrays.stream(ItemCatalog.validQuantities(material)).anyMatch(valid -> valid == amount);
+        return amount >= 1 && amount <= ItemCatalog.maxStackSize(material);
     }
 
     private ShopData createUnconfiguredShop(Player player, Block signBlock) {

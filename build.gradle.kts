@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.pinnaclesmp"
-version = "1.1.1"
+version = "1.1.2"
 
 
 dependencies {
